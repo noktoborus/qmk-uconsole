@@ -396,64 +396,6 @@
             width: 40px;
         }
 
-        /* Active layer from the keyboard console (WebHID) */
-        #layer-bar {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 14px;
-            font-size: 13px;
-            color: #333;
-        }
-
-        #layer-name {
-            display: inline-block;
-            min-width: 70px;
-            padding: 2px 8px;
-            border: 1px solid #999;
-            border-radius: 4px;
-            background: #f0f0f0;
-            text-align: center;
-            font-weight: bold;
-        }
-
-        #layer-name.layer-1 {
-            background: #ffe0b0;
-        }
-
-        #layer-name.layer-2 {
-            background: #c8ecc9;
-        }
-
-        #layer-name.layer-3 {
-            background: #d6e4ff;
-        }
-
-        #hid-connect {
-            font-family: inherit;
-            font-size: 12px;
-        }
-
-        #hid-status {
-            color: #666;
-            font-size: 12px;
-        }
-
-        /* Fn layer active: emphasize the Fn legends */
-        .keyboard-container.layer-1 .layer2-label {
-            color: #c00;
-            font-weight: bold;
-        }
-
-        /* Gamepad layer active: outline the gamepad controls */
-        .keyboard-container.layer-2 .d-pad .key,
-        .keyboard-container.layer-2 .shoulders .key,
-        .keyboard-container.layer-2 .abxy .key:not(.key-middle-mouse),
-        .keyboard-container.layer-2 [data-key="QK_JOYSTICK_BUTTON_4"],
-        .keyboard-container.layer-2 [data-key="QK_JOYSTICK_BUTTON_5"] {
-            outline: 2px solid #4CAF50;
-        }
-
         /* Log area for debugging */
         #log {
             margin-top: 20px;
@@ -466,12 +408,6 @@
 <body>
 
     <h1>uConsole Keyboard Tester</h1>
-
-    <div id="layer-bar">
-        <span>Layer: <span id="layer-name">?</span></span>
-        <button id="hid-connect" type="button">Connect keyboard</button>
-        <span id="hid-status"></span>
-    </div>
 
     <div class="keyboard-container">
         <div class="top-section">
@@ -602,9 +538,8 @@
     <div id="log">Press keys to test...</div>
 
     <div style="margin-top: 10px; color: #323232; font-size: 11px; text-align: left; max-width: 600px;">
-        <strong>Note:</strong> red legends are the Fn layer. With <em>Connect keyboard</em> (Chrome/Chromium,
-        WebHID) the page shows the active layer reported by the keyboard; otherwise the FN keys
-        highlight when Fn layer keys (F1-F12, Delete, Caps, etc.) are received.
+        <strong>Note:</strong> red legends are the Fn layer. The FN keys highlight when Fn layer keys
+        (F1-F12, Delete, Caps, etc.) are received.
     </div>
 
     <script>
@@ -1162,92 +1097,6 @@
         document.addEventListener('contextmenu', (e) => {
             e.preventDefault();
         });
-
-        // Active layer: the firmware prints "uconsole:layer N" on the QMK console
-        // (HID usage page 0xFF31) on every change and every 5 s.
-        const LAYER_NAMES = ['Base', 'Fn', 'Gamepad', 'Free'];
-        const CONSOLE_FILTER = { vendorId: 0x434b, productId: 0x5543, usagePage: 0xff31, usage: 0x74 };
-        const keyboardContainer = document.querySelector('.keyboard-container');
-        const layerName = document.getElementById('layer-name');
-        const hidConnect = document.getElementById('hid-connect');
-        const hidStatus = document.getElementById('hid-status');
-        let consoleText = '';
-
-        function showLayer(layer) {
-            layerName.textContent = LAYER_NAMES[layer] || `Layer ${layer}`;
-            layerName.className = layer === null ? '' : `layer-${layer}`;
-            for (let i = 0; i < LAYER_NAMES.length; i++) {
-                keyboardContainer.classList.toggle(`layer-${i}`, i === layer);
-            }
-            // Fn held: the keyboard reports layer 1
-            keys.forEach(el => {
-                if (el.getAttribute('data-key') === 'fn') el.classList.toggle('active', layer === 1);
-            });
-        }
-
-        function isKeyboardConsole(device) {
-            return device.vendorId === CONSOLE_FILTER.vendorId &&
-                device.productId === CONSOLE_FILTER.productId &&
-                device.collections.some(c => c.usagePage === CONSOLE_FILTER.usagePage);
-        }
-
-        function onConsoleReport(e) {
-            // NUL padded chunks of the printed text
-            const bytes = new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength);
-            for (const b of bytes) {
-                if (b === 0) break;
-                consoleText += String.fromCharCode(b);
-            }
-            const lines = consoleText.split('\n');
-            consoleText = lines.pop();
-            for (const line of lines) {
-                const match = line.match(/uconsole:layer (\d+)/);
-                if (match) showLayer(Number(match[1]));
-            }
-        }
-
-        async function openConsole(device) {
-            try {
-                if (!device.opened) await device.open();
-                device.removeEventListener('inputreport', onConsoleReport);
-                device.addEventListener('inputreport', onConsoleReport);
-                hidStatus.textContent = 'connected, waiting for the layer (up to 5 s)';
-                hidConnect.hidden = true;
-            } catch (err) {
-                hidStatus.textContent = `can't open the keyboard: ${err.message}`;
-            }
-        }
-
-        if ('hid' in navigator) {
-            hidConnect.addEventListener('click', async () => {
-                try {
-                    const devices = await navigator.hid.requestDevice({ filters: [CONSOLE_FILTER] });
-                    const device = devices.find(isKeyboardConsole);
-                    if (device) await openConsole(device);
-                } catch (err) {
-                    hidStatus.textContent = err.message;
-                }
-            });
-            // Reconnect to a keyboard the page was already allowed to use
-            navigator.hid.getDevices().then(devices => {
-                const device = devices.find(isKeyboardConsole);
-                if (device) openConsole(device);
-            });
-            navigator.hid.addEventListener('connect', e => {
-                if (isKeyboardConsole(e.device)) openConsole(e.device);
-            });
-            navigator.hid.addEventListener('disconnect', e => {
-                if (!isKeyboardConsole(e.device)) return;
-                consoleText = '';
-                showLayer(null);
-                layerName.textContent = '?';
-                hidStatus.textContent = 'keyboard disconnected';
-                hidConnect.hidden = false;
-            });
-        } else {
-            hidConnect.disabled = true;
-            hidStatus.textContent = 'layer display needs WebHID (Chrome/Chromium)';
-        }
 
         // Click listener for manual testing (touchscreen support)
         keys.forEach(k => {
