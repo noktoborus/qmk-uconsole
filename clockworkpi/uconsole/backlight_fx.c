@@ -1,6 +1,7 @@
 #include "backlight_fx.h"
 #include "backlight.h"
 #include "eeconfig.h"
+#include "matrix.h"
 #include <hal.h>
 #ifdef VIA_ENABLE
 #  include "via.h"
@@ -11,7 +12,7 @@ _Static_assert(BACKLIGHT_FX_CONFIG_OFFSET + sizeof(backlight_fx_config_t) <= EEC
 
 #define FX_TICK_MS 4
 #define LIGHTNESS_MAX 0xFFFFu
-// The boost stays at its peak this long after the last key press
+// A short tap keeps the boost at its peak this long after the fade-in
 #define BOOST_HOLD_MS 100
 
 static const backlight_fx_config_t defaults = {
@@ -62,6 +63,14 @@ void backlight_fx_activity(bool key_press) {
   }
 }
 
+static bool any_key_held(void) {
+  for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
+    if (matrix_get_row(row))
+      return true;
+  }
+  return false;
+}
+
 // Same perceptual curve as the QMK PWM driver, so the levels look the same
 // (see platforms/chibios/drivers/backlight_pwm.c)
 static uint16_t cie_lightness(uint16_t v) {
@@ -98,11 +107,19 @@ void backlight_fx_task(void) {
   const uint32_t now32 = timer_read32();
   const uint16_t level = level_lightness();
 
+  // A held key is activity: no dimming while it is down
+  const bool held = any_key_held();
+  if (held) {
+    last_activity = now32;
+  }
+
   const bool idle = config.idle_timeout &&
                     TIMER_DIFF_32(now32, last_activity) >= config.idle_timeout * 1000UL;
+  // The boost lasts while a key is held and fades out after its release; a
+  // short tap still gets the full fade-in plus BOOST_HOLD_MS at the peak.
   // No boost while the backlight is off (level 0, disabled or keyboard locked)
   const bool boost = config.boost && level > 0 && !idle &&
-                     TIMER_DIFF_32(now32, last_press) < config.wake_fade * 100UL + BOOST_HOLD_MS;
+                     (held || TIMER_DIFF_32(now32, last_press) < config.wake_fade * 100UL + BOOST_HOLD_MS);
 
   uint16_t target = level;
   if (idle) {

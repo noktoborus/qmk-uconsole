@@ -3,7 +3,7 @@
 #include "quantum.h"
 
 /* Backlight effects on top of the QMK PWM backlight driver: idle dimming and
- * a brightness boost on key presses, both computed here on one lightness
+ * a brightness boost while keys are held, both computed here on one lightness
  * value so that switching between them is smooth. The driver still
  * owns the level (Fn+Space, VIA brightness); these effects drive the PWM.
  * Settings are stored in the keyboard EEPROM datablock right after the

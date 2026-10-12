@@ -55,8 +55,9 @@ The **Backlight** tab in VIA configures:
 * **Idle dimming** (on by default): the backlight fades out after 5 s without
   key presses or trackball movement and fades back in on activity. Timeout,
   fade-out and fade-in times are adjustable; timeout 0 turns it off.
-* **Key press boost**: briefly brightens the backlight on every key press
-  (off by default), with adjustable strength and fade-out time.
+* **Key press boost**: brightens the backlight while a key is held and fades
+  back after it is released (off by default), with adjustable strength and
+  fade-out time.
 
 Both effects work on the same brightness, so switching between them is smooth.
 
