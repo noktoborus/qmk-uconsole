@@ -45,7 +45,7 @@ is empty and free to configure in VIA.
 | **`Fn` + trackball click** | Precision cursor mode on/off (`TB_PREC`) |
 | **`Shift` + `Vol−`** | Volume up |
 | **`Fn` + `Space`** | Next backlight level |
-| **`Fn` + `Esc`** | Lock (`KB_LOCK`): keys and trackball are ignored, backlight off, Sleep is sent. Press again to unlock (sends Wake); while locked only `Fn` and `Fn` + `Esc` work |
+| **`Fn` + `Esc`** | Lock (`KB_LOCK`): ignores keys and trackball input and turns off the keyboard backlight. Press again to unlock. While locked, only `Fn` and `Fn` + `Esc` work |
 | **`Fn` + `Fn`** | Reboot into the bootloader for flashing |
 
 ### Backlight

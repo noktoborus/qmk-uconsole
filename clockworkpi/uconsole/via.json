@@ -280,7 +280,7 @@
     },
     {
       "name": "KB_LOCK",
-      "title": "Lock keyboard (sleep/wake)",
+      "title": "Lock keyboard",
       "shortName": "Lock"
     },
     {

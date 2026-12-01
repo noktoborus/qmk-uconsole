@@ -11,7 +11,6 @@ bool process_record_lock(uint16_t keycode, keyrecord_t *record) {
     return true;
   }
 
-  const uint16_t code = is_locked ? KC_WAKE : KC_SLEP;
   if (record->event.pressed) {
     is_locked = !is_locked;
     if (is_locked) {
@@ -19,9 +18,6 @@ bool process_record_lock(uint16_t keycode, keyrecord_t *record) {
     } else {
       backlight_enable();
     }
-    register_code(code);
-  } else {
-    unregister_code(code);
   }
   return false;
 }

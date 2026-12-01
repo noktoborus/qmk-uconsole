@@ -179,7 +179,7 @@
         {"key": "JS_RGHT", "label": "Joystick right"},
         {"key": "JS_UP", "label": "Joystick up"},
         {"key": "JS_DOWN", "label": "Joystick down"},
-        {"key": "KB_LOCK", "label": "Lock keyboard (sleep/wake)"},
+        {"key": "KB_LOCK", "label": "Lock keyboard"},
         {"key": "TB_PREC", "label": "Toggle trackball precision mode"},
         {"key": "JS_A", "label": "Gamepad A (button 0)"},
         {"key": "JS_B", "label": "Gamepad B (button 1)"},

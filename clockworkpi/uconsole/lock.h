@@ -3,7 +3,7 @@
 #include QMK_KEYBOARD_H
 
 /* Keyboard lock (KB_LOCK): ignores keys and the trackball and turns the
- * backlight off, sending Sleep on lock and Wake on unlock. */
+ * keyboard backlight off. */
 extern volatile bool is_locked;
 
 /* Handles KB_LOCK and drops other keys while locked; false if consumed. */
